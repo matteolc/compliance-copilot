@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+node_modules/
+dist/
+.cache/
+.pytest_cache/
+*.egg-info/
+.DS_Store
+*.tsbuildinfo
+
+# Eval scores are run artefacts; a committed one gets read as current.
+backend/evals/results/
+
+# Local secrets. `.env` was ignored; `.env.local` was not, and the frontend
+# needs one to hold VITE_API_TOKEN — so the first run of the documented
+# quickstart would have staged a token.
+.env.local
+*.env.local

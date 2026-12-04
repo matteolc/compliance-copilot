@@ -1,0 +1,612 @@
+:root {
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --border: #e4e2dd;
+  --text: #1f1d1a;
+  --muted: #6f6b63;
+  --accent: #3d5afe;
+  --ok: #157f3d;
+  --warn: #9a5b00;
+  --error: #b3261e;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16150f;
+    --surface: #1e1d17;
+    --border: #322f27;
+    --text: #f2f0e9;
+    --muted: #a39e92;
+    --accent: #8aa0ff;
+    --ok: #6fcf8f;
+    --warn: #e0a85c;
+    --error: #ef8b82;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.app { max-width: 1400px; margin: 0 auto; padding: 24px 16px 56px; }
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+h2 { margin: 0 0 12px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+h3 { margin: 0 0 8px; font-size: 14px; }
+
+.muted { color: var(--muted); font-weight: 400; }
+.mono { font-family: var(--mono); font-size: 12px; }
+.error { color: var(--error); }
+.empty { color: var(--muted); font-style: italic; }
+.progress { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+
+/* Wraps: with the run picker added, a phone-width header pushed the clause
+   input off the right edge of the page. */
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.controls .check { flex-wrap: wrap; }
+.controls select { max-inline-size: 100%; }
+
+button {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 7px;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.55; cursor: default; }
+
+input, select {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 14px;
+}
+.limit { width: 72px; margin-left: 8px; }
+.check { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+
+.statbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  min-width: 110px;
+}
+.stat__value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat__label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.meters { display: flex; gap: 20px; margin-bottom: 12px; }
+.meter__value { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.meter__label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+.trace {
+  max-height: 65vh;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.step--running { opacity: 0.65; }
+.step--error { color: var(--error); }
+.step__seq { font-family: var(--mono); font-size: 11px; color: var(--muted); min-width: 26px; }
+.step__name { flex: 1 1 auto; min-width: 120px; }
+
+/* Pushed to the end and wrapping together, so a step's numbers never end up
+   sitting under the next step's name. */
+.step__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-inline-start: auto;
+}
+.step__error { flex-basis: 100%; font-size: 12px; color: var(--error); }
+
+.pill {
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.pill--running { color: var(--accent); }
+.pill--succeeded { color: var(--ok); }
+.pill--failed { color: var(--error); }
+/* Not an error and not a success: the workflow did not raise, the process
+   executing it went away. Amber, alongside the other "nobody has settled
+   this" states, rather than red. */
+.pill--interrupted { color: var(--warn); }
+.pill--awaiting_input { color: var(--warn); }
+
+.tag {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.tag--llm { color: var(--accent); border-color: currentColor; }
+.tag--deterministic { color: var(--ok); border-color: currentColor; }
+.tag--cache { color: var(--ok); border-color: currentColor; }
+.tag--effort { font-family: var(--mono); }
+.tag--must { color: var(--error); border-color: currentColor; }
+.tag--should { color: var(--warn); border-color: currentColor; }
+.tag--code { color: var(--accent); border-color: currentColor; margin-left: 8px; }
+.tag--warn { color: var(--warn); border-color: currentColor; margin-left: 8px; }
+.tag--human { color: var(--ok); border-color: currentColor; margin-left: 8px; }
+.tag--level { margin-left: 8px; }
+
+/* Wraps rather than overflowing: with five controls the row ran off the
+   panel's right edge and the last one could not be reached at all. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.filters .check { gap: 6px; white-space: nowrap; }
+.filters select { max-inline-size: 170px; }
+
+.obligations { max-height: 65vh; overflow-y: auto; }
+.clause { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.clause a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--border); }
+.clause a:hover { color: var(--accent); }
+
+.obligation { padding: 8px 0 8px 12px; border-left: 2px solid var(--border); margin-bottom: 8px; }
+.obligation__statement { margin: 0 0 4px; display: flex; gap: 8px; align-items: baseline; }
+.obligation p { font-size: 13px; }
+.obligation details { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.obligation summary { cursor: pointer; }
+.obligation ul { margin: 4px 0; padding-left: 18px; }
+
+@media (max-width: 980px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .trace, .obligations { max-height: none; }
+}
+
+/* The cited span. Quiet, but present on every obligation — an audit trail
+   that hides its evidence behind a click is not doing its job. */
+.obligation__quote {
+  margin: 0.4rem 0 0;
+  padding: 0.35rem 0 0.35rem 0.7rem;
+  border-left: 2px solid var(--rule, #d6d6d6);
+  color: var(--muted, #555);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+/* Evidence without decidability: an agent can fetch the artefact, a person
+   judges it. Quieter than the decidable tag, because it is the weaker claim. */
+.tag--evidence {
+  background: var(--tag-evidence-bg, #eef1f5);
+  color: var(--tag-evidence-fg, #4a5568);
+}
+
+/* ── why obligations are not decidable ─────────────────────────────────── */
+
+.blockers {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.blockers__title { font-size: 13px; font-weight: 600; margin: 0 0 10px; color: var(--muted); }
+.blockers__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+
+.blockers__row {
+  display: grid;
+  grid-template-columns: 190px 1fr 40px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.blockers__label { color: var(--text); }
+
+/* A bar, not a chart: the question is which blocker dominates, and a width
+   answers it without a legend or an axis. */
+.blockers__bar {
+  block-size: 8px;
+  border-radius: 4px;
+  background: var(--accent);
+  opacity: 0.55;
+  min-inline-size: 2px;
+}
+
+.blockers__count { font-family: var(--mono); color: var(--muted); text-align: end; }
+
+@media (max-width: 720px) {
+  /* Explicit placement, because auto-placement put the count on a third row:
+     a bar spanning both columns pushes whatever follows it past the span. */
+  .blockers__row { grid-template-columns: 1fr auto; }
+  .blockers__label { grid-area: 1 / 1; }
+  .blockers__count { grid-area: 1 / 2; }
+  .blockers__bar { grid-area: 2 / 1 / 3 / -1; }
+}
+
+/* ── recording a human decision ────────────────────────────────────────── */
+
+.obligation__rationale {
+  margin: 6px 0 0;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--ok);
+  font-size: 13px;
+}
+
+.decide { margin-top: 10px; }
+.decide > summary { cursor: pointer; font-size: 13px; color: var(--accent); }
+
+.decide__form {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 4px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.decide__verdicts { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; }
+.decide__verdicts legend { font-size: 13px; font-weight: 600; padding: 0 0 4px; }
+
+.decide__option {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.decide__field { display: grid; gap: 4px; font-size: 13px; }
+.decide__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.decide__field textarea,
+.decide__field input {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.decide__form button { justify-self: start; }
+
+/* Focus must stay visible: 2.4.7 is in the corpus this app audits, and an
+   outline removed here would be a finding against the tool itself. */
+.decide :focus-visible,
+.blockers :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .decide__row { grid-template-columns: 1fr; }
+}
+
+/* ── findings: what a repository does about an obligation ───────────────── */
+
+/* Verdict tags. Colour is never the only signal — each tag carries its word,
+   because 1.4.1 is in the corpus this app audits. */
+.tag--violated { color: var(--error); border-color: currentColor; margin-left: 8px; }
+.tag--needs_human { color: var(--warn); border-color: currentColor; margin-left: 8px; }
+.tag--satisfied { color: var(--ok); border-color: currentColor; margin-left: 8px; }
+.tag--not_applicable { color: var(--muted); margin-left: 8px; }
+
+/* What each pattern was asked. Scope is the one people forget, so it reads
+   differently from the two that look for a verdict. */
+.tag--scope { color: var(--accent); border-color: currentColor; }
+.tag--breach { color: var(--error); border-color: currentColor; }
+.tag--compliance { color: var(--ok); border-color: currentColor; }
+
+.ok { color: var(--ok); }
+.warn { color: var(--warn); }
+
+.finding__breach {
+  margin: 6px 0;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--accent);
+  font-size: 13px;
+}
+
+.finding__reasoning { font-size: 13px; margin: 8px 0; }
+
+.finding__citations { list-style: none; margin: 8px 0; padding: 0; font-size: 13px; }
+.finding__citations li { margin-bottom: 6px; }
+.finding__citations code { font-family: var(--mono); font-size: 12px; }
+
+.finding__evidence,
+.finding__patterns {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  font-size: 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.finding__evidence li,
+.finding__patterns li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.finding__evidence code,
+.finding__patterns code {
+  font-family: var(--mono);
+  color: var(--muted);
+  word-break: break-all;
+}
+
+/* The matched line itself. Pre-wrap so indentation survives — a JSX line
+   read without it is a different line. */
+.finding__line {
+  font-family: var(--mono);
+  white-space: pre-wrap;
+  flex-basis: 100%;
+  color: var(--text);
+}
+
+.finding__provenance { font-size: 12px; margin: 8px 0 0; }
+.finding__provenance code { font-family: var(--mono); word-break: break-all; }
+
+/* ── starting an audit ──────────────────────────────────────────────────── */
+
+.audit {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.audit > summary { cursor: pointer; font-size: 13px; color: var(--accent); }
+
+.audit__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin: 12px 0 8px;
+}
+
+.audit__form .decide__field { min-inline-size: 260px; flex: 1 1 260px; }
+
+.audit__form input,
+.audit__form select {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.audit :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .audit__form { flex-direction: column; align-items: stretch; }
+}
+
+/* ── comparing two audit runs ─────────────────────────────────────────────── */
+
+.diff { display: grid; gap: 14px; }
+
+.diff__attribution { display: grid; gap: 8px; }
+
+.diff__runs { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0; }
+
+.diff__stamp { display: inline-flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.diff__stamp code { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+/* "before" / "after" as visible words rather than a bare arrow: this is an
+   accessibility tool, and a direction nobody can read is a poor advertisement
+   for it. */
+.diff__label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.diff__arrow { color: var(--muted); }
+
+.diff__caveat {
+  margin: 0;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--warn);
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Same repository, same commit, same configuration, different answer. */
+.diff__caveat--loud { border-inline-start-color: var(--error); }
+
+.diff__verdicts { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0; }
+.diff__side { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+
+.diff__reasons { display: grid; gap: 12px; margin-block-start: 8px; }
+.diff__reason { border-inline-start: 2px solid var(--border); padding-inline-start: 10px; }
+.diff__reason p { margin: 2px 0; }
+
+.stat__value--worse { color: var(--error); }
+.stat__value--better { color: var(--ok); }
+/* Losing a decision is not a fix and not a breach. It reads as a caution,
+   alongside the counts that say the two runs were not fully comparable. */
+.stat__value--unsettled,
+.stat__value--settled,
+.stat__value--sideways,
+.stat__value--added,
+.stat__value--dropped { color: var(--warn); }
+
+.tag--move-worse { color: var(--error); border-color: currentColor; }
+.tag--move-better { color: var(--ok); border-color: currentColor; }
+.tag--move-unsettled,
+.tag--move-settled,
+.tag--move-sideways,
+.tag--move-added,
+.tag--move-dropped { color: var(--warn); border-color: currentColor; }
+.tag--move-same { color: var(--muted); }
+
+/* A human ruling. Carried rulings read the same as direct ones unless this
+   run rests on different evidence, which is the one case where quietly
+   inheriting a signature would do harm. */
+.ruling {
+  margin: 6px 0;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--ok);
+}
+
+.ruling--unconfirmed { border-inline-start-color: var(--warn); }
+
+/* A cited path that opens. The link is deliberately quiet — it sits inside a
+   list of evidence, and an accent-coloured path would read as the finding's
+   most important part rather than its address. */
+.citation__open { text-decoration: none; border-bottom: 1px dotted var(--border); }
+.citation__open:hover { border-bottom-color: var(--accent); }
+.citation__open code { cursor: pointer; }
+
+/* The applicability interview. The live count is the thing a reader watches,
+   so it is the largest text in the panel. */
+.assess { display: flex; flex-direction: column; gap: 10px; padding: 4px 0; }
+.assess__start { display: flex; flex-direction: column; gap: 8px; }
+.assess__start textarea {
+  font: inherit; padding: 8px; border: 1px solid var(--border);
+  border-radius: 6px; background: var(--bg); color: var(--fg); resize: vertical;
+}
+.assess__start button { align-self: flex-start; }
+.assess__count { font-size: 15px; margin: 0; }
+.assess__count strong { font-size: 20px; font-weight: 700; }
+.assess__question {
+  border-inline-start: 3px solid var(--accent); padding-inline-start: 12px;
+}
+.assess__ask { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+.assess__replies { display: flex; gap: 8px; margin-bottom: 6px; }
+.assess__done { font-size: 15px; color: var(--ok); margin: 0; }
+.assess__answered { margin: 6px 0 0; padding-inline-start: 18px; }
+.assess__answered li { margin-bottom: 4px; }
+.tag--yes { color: var(--ok); }
+.tag--no { color: var(--error); }
+.tag--unsure { color: var(--warn); }
+
+/* ── The guided flow ───────────────────────────────────────────────────────
+   Three numbered steps that say what they produced. The summary line is the
+   part that answers "where do I look for results", so it carries as much
+   weight as the title. */
+.guide { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+
+.guide__step {
+  border: 1px solid var(--border); border-radius: 10px; background: var(--panel);
+  overflow: hidden;
+}
+.guide__step--done { border-color: color-mix(in srgb, var(--ok) 35%, var(--border)); }
+.guide__step--running { border-color: var(--accent); }
+.guide__step--failed { border-color: color-mix(in srgb, var(--error) 45%, var(--border)); }
+
+.guide__head {
+  display: grid; grid-template-columns: 28px minmax(170px, auto) 1fr; gap: 12px;
+  align-items: center; width: 100%; padding: 12px 14px; text-align: start;
+  background: none; border: 0; color: inherit; font: inherit; cursor: pointer;
+}
+.guide__head:hover { background: color-mix(in srgb, var(--fg) 4%, transparent); }
+
+.guide__num {
+  display: grid; place-items: center; width: 24px; height: 24px;
+  border-radius: 50%; border: 1px solid var(--border);
+  font-size: 12px; font-weight: 700; color: var(--muted);
+}
+.guide__num--done { border-color: var(--ok); color: var(--ok); }
+.guide__num--running { border-color: var(--accent); color: var(--accent); }
+.guide__num--failed { border-color: var(--error); color: var(--error); }
+
+.guide__title { font-size: 14px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+.guide__summary { font-size: 13px; color: var(--muted); }
+
+.guide__optional, .guide__next {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.04em; padding: 2px 6px; border-radius: 4px;
+  border: 1px solid currentColor;
+}
+.guide__optional { color: var(--muted); }
+.guide__next { color: var(--accent); }
+
+.guide__body { padding: 0 14px 14px 54px; border-top: 1px solid var(--border); }
+.guide__what { font-size: 13px; color: var(--muted); margin: 10px 0 12px; max-width: 62ch; }
+.guide__controls { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.guide__controls button { align-self: flex-end; }
+
+/* A button that reads as a link: it changes the view, it does not run
+   anything, and it must not compete with the step buttons. */
+.linkish {
+  background: none; border: 0; color: var(--accent); cursor: pointer;
+  font: inherit; text-decoration: underline; text-underline-offset: 3px; padding: 0 4px;
+}
+
+@media (max-width: 760px) {
+  .guide__head { grid-template-columns: 24px 1fr; }
+  .guide__summary { grid-column: 2; }
+  .guide__body { padding-inline-start: 14px; }
+}
+.audit__against { margin: 0; align-self: center; }

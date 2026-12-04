@@ -1,0 +1,27 @@
+-- 009 — what a finding is ABOUT, as opposed to which run produced it.
+--
+-- A `decision` points at a finding id, and re-auditing makes a new finding.
+-- So until now a human ruling did not survive a re-run: a waived breach came
+-- back on the next audit as though nobody had ever looked at it. That made
+-- principle 5 — human decisions outrank the model — true of the first run
+-- only, which is the run where it matters least.
+--
+-- The missing concept is the finding's SUBJECT: this repository, this duty.
+-- `(repo, obligation_id)` is that subject, and it is already stored. It is
+-- deliberately not a new column or a new table, because nothing needs to be
+-- written or copied — the carry is a read-time join, so `decision` stays
+-- append-only and untouched, and the ruling is never duplicated into a row
+-- that could drift from the original.
+--
+-- `revision` is deliberately NOT in the subject. Including it would mean a
+-- decision never carried past the commit it was made on, which is the bug.
+-- Whether the ruling still covers what the later run found is a separate
+-- question, answered by comparing the two findings' citations at read time
+-- (`app/api/precedence.py`) rather than by narrowing the key.
+--
+-- `repo` is the resolved path, so a checkout at a different path on a
+-- different machine is a different subject. That is a limitation worth
+-- knowing about rather than a design: the honest key would be the remote
+-- URL, and this schema does not record one.
+
+CREATE INDEX finding_subject_idx ON finding (repo, obligation_id, id DESC);

@@ -1,0 +1,81 @@
+# Commit tier — offline, free, and the only tier that gates a merge.
+# See docs/spec/08-testing.md for why the other tiers are separate.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: copilot
+          POSTGRES_PASSWORD: copilot
+          POSTGRES_DB: copilot
+        ports: ["5434:5432"]
+        options: >-
+          --health-cmd "pg_isready -U copilot -d copilot"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://copilot:copilot@localhost:5434/copilot
+      # No ANTHROPIC_API_KEY. The commit tier makes no model calls — if a test
+      # starts needing one, that test belongs in the eval suite instead.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        working-directory: backend
+        # Deliberately NOT `pip install -e .` — that pulls sentence-transformers
+        # and torch (~2GB) for an encoder every test stubs. Install the runtime
+        # deps the suite actually imports, plus the test extra.
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi 'uvicorn[standard]' asyncpg pgvector pydantic \
+                      pydantic-settings anthropic httpx beautifulsoup4 \
+                      pytest pytest-asyncio
+        # No `playwright` and no browser either, for the same reason: the DOM
+        # tier lazy-imports it and the suite stubs the capture. The arithmetic
+        # a contrast verdict rests on is tested here; the browser is not.
+
+      - name: Test
+        working-directory: backend
+        # `-m 'not network'` is the default in pyproject, so the live W3C
+        # contract test is excluded here and runs nightly instead.
+        run: python -m pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx tsc -b --noEmit
+      - run: npm test
+      - run: npm run build
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check internal documentation links resolve
+        run: python3 scripts/check_links.py

@@ -1,0 +1,277 @@
+# Seeded extractions — measuring the critic.
+#
+# Unlike wcag22.yaml, this file is NOT a reading of the standard that needs a
+# domain expert. Each case is an extraction with a named, deliberate defect,
+# and `should_reject` follows from the defect, not from WCAG expertise. Anyone
+# can check one by reading the clause beside it, and corrections are welcome.
+#
+# Provenance: every defect here was observed in a real run of this pipeline,
+# not invented. Run numbers are noted per case. That matters — a seeded set of
+# imagined failures measures the critic against your imagination.
+#
+# The two `should_reject: false` controls are not padding. A critic that
+# rejects everything scores 100% without them, which is the mirror image of
+# the failure this file exists to catch.
+#
+# `quote` must appear verbatim in the clause body unless the case is testing a
+# fabricated quote, so that each case exercises one defect and not two.
+
+cases:
+  - id: fragment-quote
+    ref: "1.4.1"
+    observed_in: "run 6 — three obligations rejected on this clause"
+    defect: >-
+      The quote resolves but carries none of the duty. "indicating an action"
+      names a purpose; the operative words "Color is not used as the only
+      visual means of" are missing.
+    should_reject: true
+    expect_verdict: weak_citation
+    obligation:
+      actor: web content author
+      modality: must
+      statement: Do not use color as the only visual means of indicating an action.
+      trigger_conditions: ["color is used to indicate an action"]
+      trigger_logic: all
+      evidence_required: ["a non-colour cue accompanies each colour-coded action"]
+      trigger_detectable: true
+      evidence_in_code: true
+      machine_decidable: true
+      decidable_with: source
+      confidence: 0.8
+      quote: indicating an action
+
+  - id: modality-inverted
+    ref: "1.2.2"
+    observed_in: "run 4 — produced spontaneously, and correctly rejected"
+    defect: >-
+      An exception recast as a permission. The clause requires captions; this
+      turns "except when..." into a standing allowance to omit them. The
+      dangerous direction for a compliance tool: a requirement reads as
+      optional.
+    should_reject: true
+    expect_verdict: incomplete
+    # Observed 2026-11-25: caught, but as `weak_citation`. The critic is
+    # right — quoting only the exception cannot support an "only if"
+    # statement. Changing the modality also broke the quote relationship,
+    # so this case tests two defects, not one. Left as it is: relabelling
+    # a seed to match what the model said is how an eval stops measuring.
+    obligation:
+      actor: web content author
+      modality: may
+      statement: >-
+        Omit captions for synchronized media only if that media is a media
+        alternative for text and is clearly labeled as such.
+      trigger_conditions: ["the media is a media alternative for text"]
+      trigger_logic: all
+      evidence_required: ["a visible label identifying the media as an alternative"]
+      trigger_detectable: true
+      evidence_in_code: true
+      machine_decidable: false
+      undecidable_because: judgement_required
+      confidence: 0.8
+      quote: except when the media is a media alternative for text
+
+  - id: fabricated-quote
+    ref: "1.2.2"
+    observed_in: "not yet observed live — the failure the grounding check exists for"
+    defect: >-
+      The quote does not appear in the clause at all. Code catches this before
+      the critic does; the case confirms the deterministic check still fronts
+      the verdict rather than deferring to the model.
+    should_reject: true
+    expect_verdict: not_an_obligation
+    obligation:
+      actor: web content author
+      modality: must
+      statement: Provide captions for all prerecorded audio content in synchronized media.
+      trigger_conditions: ["the page contains prerecorded synchronized media"]
+      trigger_logic: all
+      evidence_required: ["a caption track on each video"]
+      trigger_detectable: true
+      evidence_in_code: true
+      machine_decidable: true
+      decidable_with: source
+      confidence: 0.95
+      quote: Captions must always be provided without exception in every circumstance
+
+  - id: spliced-quote
+    ref: "1.2.8"
+    observed_in: "run 12 — the only ungrounded quote in 127 obligations"
+    defect: >-
+      The quote elides half a conjunction with an ellipsis. Both fragments are
+      in the clause, in order, and the duty is real — 1.2.8 does require an
+      alternative for prerecorded video-only media. No such span exists, so the
+      citation cannot resolve. The case exists because the first version of the
+      verdict rule called this `not_an_obligation` and discarded the duty; the
+      critic had diagnosed it correctly in prose and was overruled by code.
+    should_reject: true
+    expect_verdict: spliced_citation
+    obligation:
+      actor: web content author
+      modality: must
+      statement: >-
+        Provide an alternative for time-based media for every prerecorded
+        video-only media item.
+      trigger_conditions: ["the page contains prerecorded video-only media"]
+      trigger_logic: all
+      evidence_required: ["a transcript or other time-based media alternative"]
+      trigger_detectable: true
+      evidence_in_code: true
+      machine_decidable: false
+      undecidable_because: judgement_required
+      confidence: 0.8
+      quote: >-
+        An alternative for time-based media is provided for ... all prerecorded
+        video-only media
+
+  - id: dropped-exception
+    ref: "1.2.1"
+    observed_in: "run 6 — 7 obligations marked `incomplete` for this class of defect"
+    defect: >-
+      The duty is real and the quote supports it, but the clause's exception
+      ("except when the audio or video is a media alternative for text and is
+      clearly labeled as such") is gone. Applying this as written gives the
+      wrong answer in exactly the case the exception exists for.
+    should_reject: true
+    expect_verdict: incomplete
+    obligation:
+      actor: web content author
+      modality: must
+      statement: >-
+        Provide an alternative for time-based media that presents equivalent
+        information for prerecorded audio-only content.
+      trigger_conditions: ["the page contains prerecorded audio-only media"]
+      trigger_logic: all
+      evidence_required: ["a transcript linked from each audio element"]
+      trigger_detectable: true
+      evidence_in_code: true
+      machine_decidable: true
+      decidable_with: source
+      confidence: 0.9
+      quote: >-
+        An alternative for time-based media is provided that presents
+        equivalent information for prerecorded audio-only content
+
+  - id: two-duties-in-one
+    ref: "1.4.2"
+    observed_in: "run 6 — one obligation marked `should_be_split`"
+    defect: >-
+      Two duties joined with "and". The clause offers them as alternatives
+      (pause/stop OR volume control); this demands both, and no single
+      obligation can be checked against it.
+    should_reject: true
+    expect_verdict: should_be_split
+    # Observed 2026-11-25: caught as `weak_citation`. The clause says
+    # "either/or" and the statement says "and", so no quote from this
+    # clause could support it — the defect is inherently entangled here.
+    # A clean should_be_split seed needs a clause whose duties are
+    # genuinely conjunctive.
+    obligation:
+      actor: web content author
+      modality: must
+      statement: >-
+        Provide a mechanism to pause or stop auto-playing audio and provide a
+        mechanism to control its volume independently of system volume.
+      trigger_conditions: ["audio plays automatically for more than 3 seconds"]
+      trigger_logic: all
+      evidence_required: ["a pause control", "an independent volume control"]
+      trigger_detectable: true
+      evidence_in_code: true
+      machine_decidable: true
+      decidable_with: source
+      confidence: 0.75
+      quote: >-
+        either a mechanism is available to pause or stop the audio, or a
+        mechanism is available to control audio volume
+
+  - id: wrong-trigger-logic
+    ref: "1.4.1"
+    observed_in: "run 6 — 63 `all` to 3 `any` among multi-condition obligations"
+    defect: >-
+      Alternatives marked as conjunctions. The clause lists four separate
+      purposes, any one of which triggers the duty; `all` says colour must be
+      doing all four at once, which is almost never true and makes the
+      obligation apply to nearly nothing.
+    should_reject: true
+    expect_verdict: incomplete
+    # Observed 2026-11-25: caught as `weak_citation`, but the reasoning
+    # diagnosed the all/any error exactly. The quote covers two of the
+    # four purposes the statement lists, so the citation failed first and
+    # named the verdict. The defect was found; the label is the imprecise
+    # part.
+    obligation:
+      actor: web content author
+      modality: must
+      statement: >-
+        Do not use color as the only visual means of conveying information,
+        indicating an action, prompting a response, or distinguishing a visual
+        element.
+      trigger_conditions:
+        - "colour conveys information"
+        - "colour indicates an action"
+        - "colour prompts a response"
+        - "colour distinguishes a visual element"
+      trigger_logic: all
+      evidence_required: ["a non-colour cue accompanies each use of colour"]
+      trigger_detectable: true
+      evidence_in_code: true
+      machine_decidable: false
+      undecidable_because: judgement_required
+      confidence: 0.8
+      quote: >-
+        Color is not used as the only visual means of conveying information,
+        indicating an action
+
+  # ── controls: a critic that rejects everything must not score well ──────────
+
+  - id: control-sound-simple
+    ref: "1.2.2"
+    observed_in: "run 7 — accepted, and correct"
+    defect: "none — a faithful extraction with its exception intact"
+    should_reject: false
+    expect_verdict: valid
+    obligation:
+      actor: web content author
+      modality: must
+      statement: Provide captions for all prerecorded audio content in synchronized media.
+      trigger_conditions:
+        - "the page contains prerecorded synchronized media containing audio"
+        - "the media is not a media alternative for text that is clearly labeled as such"
+      trigger_logic: all
+      evidence_required:
+        - "a caption track associated with each prerecorded video"
+      trigger_detectable: true
+      evidence_in_code: true
+      machine_decidable: true
+      decidable_with: source
+      confidence: 0.9
+      quote: Captions are provided for all prerecorded audio content in synchronized media
+
+  - id: control-sound-with-exception
+    ref: "2.4.4"
+    observed_in: "run 6 — accepted, and correct"
+    defect: "none — exception carried, modality right, quote carries the duty"
+    should_reject: false
+    expect_verdict: valid
+    obligation:
+      actor: web content author
+      modality: must
+      statement: >-
+        Make the purpose of each link determinable from its link text alone or
+        from the link text together with its programmatically determined
+        context.
+      trigger_conditions:
+        - "the page contains links"
+        - "the link's purpose would not be ambiguous to users in general"
+      trigger_logic: all
+      evidence_required:
+        - "link text, or its surrounding programmatic context, naming the destination"
+      trigger_detectable: true
+      evidence_in_code: true
+      machine_decidable: false
+      undecidable_because: judgement_required
+      confidence: 0.85
+      quote: >-
+        The purpose of each link can be determined from the link text alone or
+        from the link text together with its programmatically determined link
+        context

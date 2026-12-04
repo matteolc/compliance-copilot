@@ -1,0 +1,1090 @@
+# Gold set — WCAG 2.2
+#
+# HUMAN-AUTHORED. Every `expected` block below must be filled in by someone who
+# read the clause printed above it. Do not fill these in from a run's output:
+# the point of this file is to disagree with the extractor where the extractor
+# is wrong, and output you have "corrected" cannot do that.
+#
+# Regenerate the skeleton with:
+#   ./.venv/bin/python scripts/make_gold_template.py
+# It will refuse to overwrite labels you have already written.
+#
+# Fields, per clause:
+#   labelled_by        your name. Null means not done; unlabelled clauses are
+#                      skipped by the harness and reported as a coverage gap.
+#   obligation_count   how many distinct duties this clause imposes. Graded
+#                      within +/- 1, because decomposition is a judgement call.
+#   modalities         one of must/should/may per expected duty, in any order.
+#                      Every WCAG success criterion is a conformance
+#                      requirement, so this is almost always all `must`.
+#   checkable_in_code  how many of those duties a reviewer could settle by
+#                      reading source or the rendered DOM. Be strict: over-
+#                      claiming is penalised twice as hard as under-claiming.
+#   key_duties         one short phrase per expected duty, in your words. Not
+#                      graded yet; it is the input for semantic matching, and
+#                      it records what you meant by the count above.
+#   notes              anything the next reader needs. Disagreements welcome.
+#
+# Splits are assigned, not chosen: `test` clauses are held out so a prompt
+# tuned against `train` can be measured against something it never saw.
+
+instrument: WCAG 2.2
+clauses:
+- ref: 1.2.3
+  title: Audio Description or Media Alternative (Prerecorded)
+  level: A
+  url: https://www.w3.org/TR/WCAG22/#audio-description-or-media-alternative-prerecorded
+  split: test
+  strata:
+  - level:A
+  - exception:yes
+  - alternatives:no
+  clause_text: 'An alternative for time-based media or audio description of the
+    prerecorded video content is provided for synchronized media , except when the
+    media is a media alternative for text and is clearly labeled as such.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    decision_rules:
+    - an alternative exists
+    key_duties:
+    - provide alt to time-based media or video
+  notes: ''
+- ref: 1.2.4
+  title: Captions (Live)
+  level: AA
+  url: https://www.w3.org/TR/WCAG22/#captions-live
+  split: train
+  strata:
+  - level:AA
+  - exception:no
+  - alternatives:no
+  clause_text: 'Captions are provided for all live audio content in synchronized
+    media .
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    key_duties:
+    - provide captions for live audio in synchronized media
+  notes: ''
+- ref: 1.2.5
+  title: Audio Description (Prerecorded)
+  level: AA
+  url: https://www.w3.org/TR/WCAG22/#audio-description-prerecorded
+  split: train
+  strata:
+  - level:AA
+  - exception:no
+  - alternatives:no
+  clause_text: 'Audio description is provided for all prerecorded video content
+    in synchronized media .
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    key_duties:
+    - provide description for synchronized audio
+  notes: ''
+- ref: 1.2.6
+  title: Sign Language (Prerecorded)
+  level: AAA
+  url: https://www.w3.org/TR/WCAG22/#sign-language-prerecorded
+  split: train
+  strata:
+  - level:AAA
+  - exception:no
+  - alternatives:no
+  clause_text: 'Sign language interpretation is provided for all prerecorded audio
+    content in synchronized media .
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 0
+    evidence_in_code: 1
+    machine_decidable: 0
+    key_duties:
+    - provide sign language interpretation to synchronized audio
+  notes: ''
+- ref: 1.3.4
+  title: Orientation
+  level: AA
+  url: https://www.w3.org/TR/WCAG22/#orientation
+  split: test
+  strata:
+  - level:AA
+  - exception:yes
+  - alternatives:yes
+  clause_text: 'Content does not restrict its view and operation to a single display
+    orientation, such as portrait or landscape, unless a specific display orientation
+    is essential .
+
+
+    Examples where a particular display orientation may be essential are a bank
+    check, a piano application, slides for a projector or television, or virtual
+    reality content where content is not necessarily restricted to landscape or
+    portrait display orientation.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    decision_rules:
+    - support different viewports
+    key_duties:
+    - support different viewports
+  notes: ''
+- ref: 1.4.2
+  title: Audio Control
+  level: A
+  url: https://www.w3.org/TR/WCAG22/#audio-control
+  split: train
+  strata:
+  - level:A
+  - exception:no
+  - alternatives:yes
+  clause_text: 'If any audio on a web page plays automatically for more than 3 seconds,
+    either a mechanism is available to pause or stop the audio, or a mechanism is
+    available to control audio volume independently from the overall system volume
+    level.
+
+
+    Since any content that does not meet this success criterion can interfere with
+    a user''s ability to use the whole page, all content on the web page (whether
+    or not it is used to meet other success criteria) must meet this success criterion.
+    See Conformance Requirement 5: Non-Interference .
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    key_duties:
+    - provide mechanism to stop/start or mute a synchronized audio
+  notes: ''
+- ref: 1.4.3
+  title: Contrast (Minimum)
+  level: AA
+  url: https://www.w3.org/TR/WCAG22/#contrast-minimum
+  split: train
+  strata:
+  - level:AA
+  - exception:yes
+  - alternatives:yes
+  clause_text: 'The visual presentation of text and images of text has a contrast
+    ratio of at least 4.5:1, except for the following:
+
+
+    Large Text Large-scale text and images of large-scale text have a contrast ratio
+    of at least 3:1; Incidental Text or images of text that are part of an inactive
+    user interface component , that are pure decoration , that are not visible to
+    anyone, or that are part of a picture that contains significant other visual
+    content, have no contrast requirement. Logotypes Text that is part of a logo
+    or brand name has no contrast requirement.
+
+
+    Large-scale text and images of large-scale text have a contrast ratio of at
+    least 3:1;
+
+
+    Text or images of text that are part of an inactive user interface component
+    , that are pure decoration , that are not visible to anyone, or that are part
+    of a picture that contains significant other visual content, have no contrast
+    requirement.
+
+
+    Text that is part of a logo or brand name has no contrast requirement.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    key_duties:
+    - provide minimum contrast requirements
+  notes: ''
+- ref: 1.4.6
+  title: Contrast (Enhanced)
+  level: AAA
+  url: https://www.w3.org/TR/WCAG22/#contrast-enhanced
+  split: train
+  strata:
+  - level:AAA
+  - exception:yes
+  - alternatives:yes
+  clause_text: 'The visual presentation of text and images of text has a contrast
+    ratio of at least 7:1, except for the following:
+
+
+    Large Text Large-scale text and images of large-scale text have a contrast ratio
+    of at least 4.5:1; Incidental Text or images of text that are part of an inactive
+    user interface component , that are pure decoration , that are not visible to
+    anyone, or that are part of a picture that contains significant other visual
+    content, have no contrast requirement. Logotypes Text that is part of a logo
+    or brand name has no contrast requirement.
+
+
+    Large-scale text and images of large-scale text have a contrast ratio of at
+    least 4.5:1;
+
+
+    Text or images of text that are part of an inactive user interface component
+    , that are pure decoration , that are not visible to anyone, or that are part
+    of a picture that contains significant other visual content, have no contrast
+    requirement.
+
+
+    Text that is part of a logo or brand name has no contrast requirement.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    key_duties:
+    - provide enhanced contrast requirements
+  notes: ''
+- ref: 1.4.7
+  title: Low or No Background Audio
+  level: AAA
+  url: https://www.w3.org/TR/WCAG22/#low-or-no-background-audio
+  split: test
+  strata:
+  - level:AAA
+  - exception:no
+  - alternatives:yes
+  clause_text: 'For prerecorded audio-only content that (1) contains primarily speech
+    in the foreground, (2) is not an audio CAPTCHA or audio logo, and (3) is not
+    vocalization intended to be primarily musical expression such as singing or
+    rapping, at least one of the following is true:
+
+
+    No Background The audio does not contain background sounds. Turn Off The background
+    sounds can be turned off. 20 dB The background sounds are at least 20 decibels
+    lower than the foreground speech content, with the exception of occasional sounds
+    that last for only one or two seconds. Note Per the definition of "decibel,"
+    background sound that meets this requirement will be approximately four times
+    quieter than the foreground speech content.
+
+
+    The audio does not contain background sounds.
+
+
+    The background sounds can be turned off.
+
+
+    The background sounds are at least 20 decibels lower than the foreground speech
+    content, with the exception of occasional sounds that last for only one or two
+    seconds.
+
+
+    Per the definition of "decibel," background sound that meets this requirement
+    will be approximately four times quieter than the foreground speech content.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 3
+    modalities:
+    - must
+    - must
+    - must
+    trigger_detectable: 2
+    evidence_in_code: 3
+    machine_decidable: 2
+    decision_rules:
+    - background sounds can be turned off
+    - background sounds are 20db lower than the foreground
+    key_duties:
+    - no background in prerecorded audio-only content that satisfies certain requirements
+    - background does not interfere with foreground speech
+    - background does not interfere with foreground speech
+  notes: ''
+- ref: 1.4.11
+  title: Non-text Contrast
+  level: AA
+  url: https://www.w3.org/TR/WCAG22/#non-text-contrast
+  split: test
+  strata:
+  - level:AA
+  - exception:yes
+  - alternatives:no
+  clause_text: 'The visual presentation of the following have a contrast ratio of
+    at least 3:1 against adjacent color(s):
+
+
+    User Interface Components Visual information required to identify user interface
+    components and states , except for inactive components or where the appearance
+    of the component is determined by the user agent and not modified by the author;
+    Graphical Objects Parts of graphics required to understand the content, except
+    when a particular presentation of graphics is essential to the information being
+    conveyed.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 0
+    evidence_in_code: 1
+    machine_decidable: 0
+    decision_rules: []
+    key_duties:
+    - provide enough contrast ratio to certain components
+  notes: ''
+- ref: 1.4.13
+  title: Content on Hover or Focus
+  level: AA
+  url: https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus
+  split: train
+  strata:
+  - level:AA
+  - exception:yes
+  - alternatives:yes
+  clause_text: 'Where receiving and then removing pointer hover or keyboard focus
+    triggers additional content to become visible and then hidden, the following
+    are true:
+
+
+    Dismissible A mechanism is available to dismiss the additional content without
+    moving pointer hover or keyboard focus, unless the additional content communicates
+    an input error or does not obscure or replace other content; Hoverable If pointer
+    hover can trigger the additional content, then the pointer can be moved over
+    the additional content without the additional content disappearing; Persistent
+    The additional content remains visible until the hover or focus trigger is removed,
+    the user dismisses it, or its information is no longer valid.
+
+
+    Exception: The visual presentation of the additional content is controlled by
+    the user agent and is not modified by the author.
+
+
+    Examples of additional content controlled by the user agent include browser
+    tooltips created through use of the HTML title attribute [ HTML ].
+
+
+    Custom tooltips, sub-menus, and other nonmodal popups that display on hover
+    and focus are examples of additional content covered by this criterion.
+
+
+    This criterion applies to content that appears in addition to the triggering
+    component itself. Since hidden components that are made visible on keyboard
+    focus (such as links used to skip to another part of a page) do not present
+    additional content they are not covered by this criterion.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 2
+    modalities:
+    - must
+    - must
+    trigger_detectable: 2
+    evidence_in_code: 2
+    machine_decidable: 1
+    key_duties:
+    - provide accessible and dismissable additional content
+    - make sure additional content is visible
+  notes: ''
+- ref: 2.1.2
+  title: No Keyboard Trap
+  level: A
+  url: https://www.w3.org/TR/WCAG22/#no-keyboard-trap
+  split: test
+  strata:
+  - level:A
+  - exception:no
+  - alternatives:yes
+  clause_text: 'If keyboard focus can be moved to a component of the page using
+    a keyboard interface , then focus can be moved away from that component using
+    only a keyboard interface, and, if it requires more than unmodified arrow or
+    tab keys or other standard exit methods, the user is advised of the method for
+    moving focus away.
+
+
+    Since any content that does not meet this success criterion can interfere with
+    a user''s ability to use the whole page, all content on the web page (whether
+    it is used to meet other success criteria or not) must meet this success criterion.
+    See Conformance Requirement 5: Non-Interference .
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 2
+    modalities:
+    - must
+    - must
+    trigger_detectable: 2
+    evidence_in_code: 2
+    machine_decidable: 2
+    decision_rules:
+    - focus can be moved away
+    - advise user how to move away focus
+    key_duties:
+    - provide a way to move focus away
+    - provide info to the user
+  notes: ''
+- ref: 2.2.1
+  title: Timing Adjustable
+  level: A
+  url: https://www.w3.org/TR/WCAG22/#timing-adjustable
+  split: train
+  strata:
+  - level:A
+  - exception:no
+  - alternatives:yes
+  clause_text: 'For each time limit that is set by the content, at least one of
+    the following is true:
+
+
+    Turn off The user is allowed to turn off the time limit before encountering
+    it; or Adjust The user is allowed to adjust the time limit before encountering
+    it over a wide range that is at least ten times the length of the default setting;
+    or Extend The user is warned before time expires and given at least 20 seconds
+    to extend the time limit with a simple action (for example, "press the space
+    bar"), and the user is allowed to extend the time limit at least ten times;
+    or Real-time Exception The time limit is a required part of a real-time event
+    (for example, an auction), and no alternative to the time limit is possible;
+    or Essential Exception The time limit is essential and extending it would invalidate
+    the activity; or 20 Hour Exception The time limit is longer than 20 hours.
+
+
+    The user is allowed to turn off the time limit before encountering it; or
+
+
+    The user is allowed to adjust the time limit before encountering it over a wide
+    range that is at least ten times the length of the default setting; or
+
+
+    The user is warned before time expires and given at least 20 seconds to extend
+    the time limit with a simple action (for example, "press the space bar"), and
+    the user is allowed to extend the time limit at least ten times; or
+
+
+    The time limit is a required part of a real-time event (for example, an auction),
+    and no alternative to the time limit is possible; or
+
+
+    The time limit is essential and extending it would invalidate the activity;
+    or
+
+
+    The time limit is longer than 20 hours.
+
+
+    This success criterion helps ensure that users can complete tasks without unexpected
+    changes in content or context that are a result of a time limit. This success
+    criterion should be considered in conjunction with Success Criterion 3.2.1 ,
+    which puts limits on changes of content or context as a result of user action.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    key_duties:
+    - provide control or cap time limits
+  notes: ''
+- ref: 2.2.2
+  title: Pause, Stop, Hide
+  level: A
+  url: https://www.w3.org/TR/WCAG22/#pause-stop-hide
+  split: test
+  strata:
+  - level:A
+  - exception:yes
+  - alternatives:yes
+  clause_text: 'For moving, blinking , scrolling, or auto-updating information,
+    all of the following are true:
+
+
+    Moving, blinking, scrolling For any moving, blinking or scrolling information
+    that (1) starts automatically, (2) lasts more than five seconds, and (3) is
+    presented in parallel with other content, there is a mechanism for the user
+    to pause , stop, or hide it unless the movement, blinking, or scrolling is part
+    of an activity where it is essential ; and Auto-updating For any auto-updating
+    information that (1) starts automatically and (2) is presented in parallel with
+    other content, there is a mechanism for the user to pause, stop, or hide it
+    or to control the frequency of the update unless the auto-updating is part of
+    an activity where it is essential.
+
+
+    For any moving, blinking or scrolling information that (1) starts automatically,
+    (2) lasts more than five seconds, and (3) is presented in parallel with other
+    content, there is a mechanism for the user to pause , stop, or hide it unless
+    the movement, blinking, or scrolling is part of an activity where it is essential
+    ; and
+
+
+    For any auto-updating information that (1) starts automatically and (2) is presented
+    in parallel with other content, there is a mechanism for the user to pause,
+    stop, or hide it or to control the frequency of the update unless the auto-updating
+    is part of an activity where it is essential.
+
+
+    For requirements related to flickering or flashing content, refer to Guideline
+    2.3 .
+
+
+    Since any content that does not meet this success criterion can interfere with
+    a user''s ability to use the whole page, all content on the web page (whether
+    it is used to meet other success criteria or not) must meet this success criterion.
+    See Conformance Requirement 5: Non-Interference .
+
+
+    Content that is updated periodically by software or that is streamed to the
+    user agent is not required to preserve or present information that is generated
+    or received between the initiation of the pause and resuming presentation, as
+    this may not be technically possible, and in many situations could be misleading
+    to do so.
+
+
+    An animation that occurs as part of a preload phase or similar situation can
+    be considered essential if interaction cannot occur during that phase for all
+    users and if not indicating progress could confuse users or cause them to think
+    that content was frozen or broken.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 2
+    modalities:
+    - must
+    - must
+    trigger_detectable: 2
+    evidence_in_code: 2
+    machine_decidable: 2
+    decision_rules:
+    - pause, stop and hide controls on moving blinking or scrolling components
+    - provide loading indicator
+    key_duties:
+    - give user ways of controlling any moving or auto-updating info
+    - provide loading indicators
+  notes: ''
+- ref: 2.2.4
+  title: Interruptions
+  level: AAA
+  url: https://www.w3.org/TR/WCAG22/#interruptions
+  split: test
+  strata:
+  - level:AAA
+  - exception:yes
+  - alternatives:no
+  clause_text: 'Interruptions can be postponed or suppressed by the user, except
+    interruptions involving an emergency .
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 0
+    evidence_in_code: 1
+    machine_decidable: 0
+    decision_rules: []
+    key_duties:
+    - allow users to postpone interruptions
+  notes: ''
+- ref: 2.2.6
+  title: Timeouts
+  level: AAA
+  url: https://www.w3.org/TR/WCAG22/#timeouts
+  split: train
+  strata:
+  - level:AAA
+  - exception:yes
+  - alternatives:no
+  clause_text: 'Users are warned of the duration of any user inactivity that could
+    cause data loss, unless the data is preserved for more than 20 hours when the
+    user does not take any actions.
+
+
+    Privacy regulations may require explicit user consent before user identification
+    has been authenticated and before user data is preserved. In cases where the
+    user is a minor, explicit consent may not be solicited in most jurisdictions,
+    countries or regions. Consultation with privacy professionals and legal counsel
+    is advised when considering data preservation as an approach to satisfy this
+    success criterion.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    decision_rules:
+    - after a period of inactivity users receive a notification
+    key_duties:
+    - provide users a warning when inactivity may cause data loss
+  notes: ''
+- ref: 2.4.3
+  title: Focus Order
+  level: A
+  url: https://www.w3.org/TR/WCAG22/#focus-order
+  split: test
+  strata:
+  - level:A
+  - exception:no
+  - alternatives:no
+  clause_text: 'If a web page can be navigated sequentially and the navigation sequences
+    affect meaning or operation, focusable components receive focus in an order
+    that preserves meaning and operability.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 0
+    evidence_in_code: 1
+    machine_decidable: 0
+    decision_rules: []
+    key_duties:
+    - "\uDCC3provide meaningful focus"
+  notes: ''
+- ref: 2.4.4
+  title: Link Purpose (In Context)
+  level: A
+  url: https://www.w3.org/TR/WCAG22/#link-purpose-in-context
+  split: train
+  strata:
+  - level:A
+  - exception:yes
+  - alternatives:no
+  clause_text: 'The purpose of each link can be determined from the link text alone
+    or from the link text together with its programmatically determined link context
+    , except where the purpose of the link would be ambiguous to users in general
+    .
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 0
+    machine_decidable: 0
+    key_duties:
+    - provide clear links
+  notes: ''
+- ref: 2.4.7
+  title: Focus Visible
+  level: AA
+  url: https://www.w3.org/TR/WCAG22/#focus-visible
+  split: train
+  strata:
+  - level:AA
+  - exception:no
+  - alternatives:no
+  clause_text: 'Any keyboard operable user interface has a mode of operation where
+    the keyboard focus indicator is visible.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    key_duties:
+    - provide focus indicators
+  notes: ''
+- ref: 2.4.12
+  title: Focus Not Obscured (Enhanced)
+  level: AAA
+  url: https://www.w3.org/TR/WCAG22/#focus-not-obscured-enhanced
+  split: test
+  strata:
+  - level:AAA
+  - exception:no
+  - alternatives:no
+  clause_text: 'When a user interface component receives keyboard focus, no part
+    of the component is hidden by author-created content.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    decision_rules:
+    - don't hide part of a component during focus
+    key_duties:
+    - don't hide part of a component during focus
+  notes: ''
+- ref: 2.4.13
+  title: Focus Appearance
+  level: AAA
+  url: https://www.w3.org/TR/WCAG22/#focus-appearance
+  split: train
+  strata:
+  - level:AAA
+  - exception:no
+  - alternatives:yes
+  clause_text: 'When the keyboard focus indicator is visible, an area of the focus
+    indicator meets all the following:
+
+
+    is at least as large as the area of a 2 CSS pixel thick perimeter of the unfocused
+    component or sub-component, and has a contrast ratio of at least 3:1 between
+    the same pixels in the focused and unfocused states.
+
+
+    Exceptions:
+
+
+    The focus indicator is determined by the user agent and cannot be adjusted by
+    the author, or The focus indicator and the indicator''s background color are
+    not modified by the author.
+
+
+    What is perceived as the user interface component or sub-component (to determine
+    the perimeter) depends on its visual presentation . The visual presentation
+    includes the component''s visible content , border, and component-specific background.
+    It does not include shadow and glow effects outside the component''s content,
+    background, or border.
+
+
+    Examples of sub-components that may receive a focus indicator are menu items
+    in an opened drop-down menu, or focusable cells in a grid.
+
+
+    Contrast calculations can be based on colors defined within the technology (such
+    as HTML , CSS, and SVG). Pixels modified by user agent resolution enhancements
+    and anti-aliasing can be ignored.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    key_duties:
+    - provide sufficient focus area
+  notes: ''
+- ref: 2.5.1
+  title: Pointer Gestures
+  level: A
+  url: https://www.w3.org/TR/WCAG22/#pointer-gestures
+  split: train
+  strata:
+  - level:A
+  - exception:yes
+  - alternatives:yes
+  clause_text: 'All functionality that uses multipoint or path-based gestures for
+    operation can be operated with a single pointer without a path-based gesture,
+    unless a multipoint or path-based gesture is essential .
+
+
+    This requirement applies to web content that interprets pointer actions (i.e.,
+    this does not apply to actions that are required to operate the user agent or
+    assistive technology).
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 0
+    evidence_in_code: 0
+    machine_decidable: 0
+    key_duties:
+    - provide pointer gestures
+  notes: ''
+- ref: 2.5.2
+  title: Pointer Cancellation
+  level: A
+  url: https://www.w3.org/TR/WCAG22/#pointer-cancellation
+  split: train
+  strata:
+  - level:A
+  - exception:yes
+  - alternatives:yes
+  clause_text: 'For functionality that can be operated using a single pointer ,
+    at least one of the following is true:
+
+
+    No Down-Event The down-event of the pointer is not used to execute any part
+    of the function; Abort or Undo Completion of the function is on the up-event
+    , and a mechanism is available to abort the function before completion or to
+    undo the function after completion; Up Reversal The up-event reverses any outcome
+    of the preceding down-event; Essential Completing the function on the down-event
+    is essential .
+
+
+    Functions that emulate a keyboard or numeric keypad key press are considered
+    essential.
+
+
+    This requirement applies to web content that interprets pointer actions (i.e.,
+    this does not apply to actions that are required to operate the user agent or
+    assistive technology).
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    key_duties:
+    - provide down and up pointer events
+  notes: ''
+- ref: 2.5.5
+  title: Target Size (Enhanced)
+  level: AAA
+  url: https://www.w3.org/TR/WCAG22/#target-size-enhanced
+  split: test
+  strata:
+  - level:AAA
+  - exception:yes
+  - alternatives:yes
+  clause_text: 'The size of the target for pointer inputs is at least 44 by 44 CSS
+    pixels except when:
+
+
+    Equivalent The target is available through an equivalent link or control on
+    the same page that is at least 44 by 44 CSS pixels; Inline The target is in
+    a sentence or block of text ; User Agent Control The size of the target is determined
+    by the user agent and is not modified by the author; Essential A particular
+    presentation of the target is essential to the information being conveyed.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    decision_rules:
+    - pointer inputs must have a minimum size
+    key_duties:
+    - provide minimum size to pointer inputs
+  notes: ''
+- ref: 2.5.6
+  title: Concurrent Input Mechanisms
+  level: AAA
+  url: https://www.w3.org/TR/WCAG22/#concurrent-input-mechanisms
+  split: train
+  strata:
+  - level:AAA
+  - exception:yes
+  - alternatives:yes
+  clause_text: 'Web content does not restrict use of input modalities available
+    on a platform except where the restriction is essential , required to ensure
+    the security of the content, or required to respect user settings.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    key_duties:
+    - provide concurrent input mechanisms
+  notes: ''
+- ref: 3.1.5
+  title: Reading Level
+  level: AAA
+  url: https://www.w3.org/TR/WCAG22/#reading-level
+  split: train
+  strata:
+  - level:AAA
+  - exception:no
+  - alternatives:yes
+  clause_text: 'When text requires reading ability more advanced than the lower
+    secondary education level after removal of proper names and titles, supplemental
+    content , or a version that does not require reading ability more advanced than
+    the lower secondary education level, is available.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 0
+    evidence_in_code: 1
+    machine_decidable: 0
+    key_duties:
+    - provide alternative reading levels
+  notes: ''
+- ref: 3.3.2
+  title: Labels or Instructions
+  level: A
+  url: https://www.w3.org/TR/WCAG22/#labels-or-instructions
+  split: train
+  strata:
+  - level:A
+  - exception:no
+  - alternatives:no
+  clause_text: 'Labels or instructions are provided when content requires user input.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    key_duties:
+    - add label or instructions to user inputs
+  notes: ''
+- ref: 3.3.3
+  title: Error Suggestion
+  level: AA
+  url: https://www.w3.org/TR/WCAG22/#error-suggestion
+  split: train
+  strata:
+  - level:AA
+  - exception:yes
+  - alternatives:no
+  clause_text: 'If an input error is automatically detected and suggestions for
+    correction are known, then the suggestions are provided to the user, unless
+    it would jeopardize the security or purpose of the content.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    key_duties:
+    - provide suggestions in error inputs
+  notes: ''
+- ref: 3.3.4
+  title: Error Prevention (Legal, Financial, Data)
+  level: AA
+  url: https://www.w3.org/TR/WCAG22/#error-prevention-legal-financial-data
+  split: test
+  strata:
+  - level:AA
+  - exception:no
+  - alternatives:yes
+  clause_text: 'For web pages that cause legal commitments or financial transactions
+    for the user to occur, that modify or delete user-controllable data in data
+    storage systems, or that submit user test responses, at least one of the following
+    is true:
+
+
+    Reversible Submissions are reversible. Checked Data entered by the user is checked
+    for input errors and the user is provided an opportunity to correct them. Confirmed
+    A mechanism is available for reviewing, confirming, and correcting information
+    before finalizing the submission.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 2
+    modalities:
+    - must
+    - must
+    trigger_detectable: 2
+    evidence_in_code: 2
+    machine_decidable: 2
+    decision_rules:
+    - submissions are reversible
+    - submissions can be reviewed and confirmed
+    key_duties:
+    - make legal or financial sumbissions reversible
+    - make legal or financial submissions reviewable
+  notes: ''
+- ref: 4.1.3
+  title: Status Messages
+  level: AA
+  url: https://www.w3.org/TR/WCAG22/#status-messages
+  split: test
+  strata:
+  - level:AA
+  - exception:no
+  - alternatives:no
+  clause_text: 'In content implemented using markup languages, status messages can
+    be programmatically determined through role or properties such that they can
+    be presented to the user by assistive technologies without receiving focus.
+
+    '
+  labelled_by: Matteo
+  expected:
+    obligation_count: 1
+    modalities:
+    - must
+    trigger_detectable: 1
+    evidence_in_code: 1
+    machine_decidable: 1
+    decision_rules:
+    - status messages are determined through role or properties
+    key_duties:
+    - help users with assistive technologies
+  notes: ''

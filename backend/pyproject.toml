@@ -1,0 +1,54 @@
+[project]
+name = "compliance-copilot-backend"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "asyncpg>=0.30",
+    "pgvector>=0.3.6",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "anthropic>=1.0",
+    "httpx>=0.27",
+    "beautifulsoup4>=4.12",
+    "sentence-transformers>=3.3",
+]
+
+[project.optional-dependencies]
+# `sentence-transformers` is deliberately NOT needed to run the suite — it is
+# lazy-imported, and the tests stub the embedder. Keeping torch out of CI is
+# worth several minutes per run.
+test = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+]
+
+# The DOM tier's renderer, on the same terms as the embedder: lazy-imported
+# inside `repo/render.py:capture`, stubbed in the suite, and absent from CI.
+# Everything the tier DECIDES with — the contrast arithmetic, the line
+# format, the origin allowlist — is a pure function and is tested without it.
+# Installing: `pip install -e '.[dom]' && playwright install chromium`
+# (~150 MB of browser).
+dom = [
+    "playwright>=1.49",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+# Both scopes must be "session": the asyncpg pool is created once per session,
+# and a connection may only be used from the loop that created it. Leaving
+# tests on the default per-test loop raises "another operation is in progress".
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "network: hits a live external source. Excluded from the commit tier; run nightly. A failure means the PUBLISHER changed, not that we broke something.",
+]
+# The commit tier is offline and free. `-m 'not network'` is the default so that
+# a bare `pytest` never depends on the internet.
+addopts = "-m 'not network' --strict-markers -q"
